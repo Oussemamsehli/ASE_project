@@ -1,0 +1,71 @@
+/* Carte centrée */
+.home-container {
+  text-align: center;
+  margin-top: 100px;
+  background-color: #f8f9fa;
+  padding: 50px;
+  border-radius: 12px;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.home-container h1 {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.home-container p {
+  font-size: 1.2rem;
+  margin-bottom: 40px;
+  color: #555;
+}
+
+/* Groupe de boutons */
+.btn-group {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+/* Style générique des boutons */
+.btn {
+  padding: 12px 24px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #f7f7f7;
+}
+
+/* Variantes */
+.btn-primary {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+.btn-primary:hover { background-color: #0056b3; }
+
+.btn-secondary {
+  background-color: #6c757d;
+  color: #fff;
+  border-color: #6c757d;
+}
+.btn-secondary:hover { background-color: #545b62; }
+
+.btn-warning {
+  background-color: #f59e0b;
+  color: #111827;
+  border-color: #f59e0b;
+}
+
+.btn-info {
+  background: #0ea5e9;
+  color: #fff;
+  border-color: #0ea5e9;
+}
+.btn-info:hover { filter: brightness(0.95); }

@@ -1,0 +1,70 @@
+<div class="auth">
+  <form class="card login-card" (ngSubmit)="submit()" novalidate>
+    <header class="brand">
+      <div class="logo" aria-hidden="true">BF</div>
+      <div class="titles">
+        <h1>BadgeFlow</h1>
+        <p>Gestion fluide des visiteurs & badges</p>
+      </div>
+    </header>
+
+    <!-- email -->
+    <label class="field">
+      <span class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+          <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5Z"/>
+        </svg>
+      </span>
+      <input
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        required
+        autocomplete="username"
+        placeholder="Email"
+      />
+      <span></span>
+    </label>
+
+    <!-- password -->
+    <label class="field">
+      <span class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+          <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm3 8H9V7a3 3 0 0 1 6 0v3Z"/>
+        </svg>
+      </span>
+      <input
+        [type]="showPwd ? 'text' : 'password'"
+        name="password"
+        [(ngModel)]="password"
+        required
+        autocomplete="current-password"
+        placeholder="Mot de passe"
+      />
+      <button type="button" class="eye" (click)="showPwd = !showPwd" [attr.aria-pressed]="showPwd">
+        <svg *ngIf="!showPwd" viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+          <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7Zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z"/>
+        </svg>
+        <svg *ngIf="showPwd" viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+          <path d="M2 5.27 3.28 4 20 20.72 18.73 22l-2.3-2.3A13.2 13.2 0 0 1 12 19C7 19 2.73 15.89 1 12a13.9 13.9 0 0 1 4.42-5.3L2 5.27Zm12.61 12.6L7.4 10.07a4.6 4.6 0 0 0-.4 1.93 5 5 0 0 0 5 5c.68 0 1.33-.14 1.9-.39ZM7.86 6.53 9.7 8.37A5 5 0 0 1 16 12c0 .5-.08.98-.23 1.42l2.07 2.07A13.8 13.8 0 0 0 23 12c-1.73-3.89-6-7-11-7-1.6 0-3.13.28-4.5.8l.36.73Z"/>
+        </svg>
+      </button>
+    </label>
+
+    <div class="row">
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="remember" name="remember" />
+        <span>Se souvenir de moi</span>
+      </label>
+      <a class="link" routerLink="/reset-password">Mot de passe oublié ?</a>
+    </div>
+
+    <button class="btn" [disabled]="loading">
+      <span class="spinner" *ngIf="loading"></span>
+      <span>{{ loading ? 'Connexion…' : 'Se connecter' }}</span>
+    </button>
+
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="footnote">© {{ currentYear }} — BadgeFlow</p>
+  </form>
+</div>

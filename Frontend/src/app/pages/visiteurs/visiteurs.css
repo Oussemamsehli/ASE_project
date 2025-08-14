@@ -1,0 +1,122 @@
+/* ====== Layout de base ====== */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 12px; }
+
+.header{
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  margin-bottom:12px;
+}
+
+/* Toggle “Actifs uniquement” */
+.toggle{ display:flex; align-items:center; gap:8px; user-select:none; cursor:pointer; }
+.counter{
+  padding:6px 10px; border:1px solid var(--line); border-radius:999px;
+  background:#0b1328; color:var(--text); font-size:.9rem;
+}
+
+/* ====== Barre de recherche ====== */
+.header input[type="search"]{
+  padding:8px 12px; border:1px solid var(--line); border-radius:8px; min-width:260px;
+  outline:none; transition: box-shadow .2s, border-color .2s;
+  background:#0f172a; color:var(--text);
+}
+.header input[type="search"]::placeholder{ color:#7c859f; }
+.header input[type="search"]:focus{
+  border-color:#1e40af; box-shadow:0 0 0 3px rgba(30,64,175,.25);
+}
+
+/* ====== Table ====== */
+.table{ width:100%; border-collapse:collapse; }
+.table thead th{
+  text-align:left; padding:10px; background:#0e1526; color:var(--muted);
+  border-bottom:2px solid var(--line);
+  position:sticky; top:0; z-index:1;
+  box-shadow:0 1px 0 0 var(--line); /* ombre légère quand sticky */
+}
+.table tbody td{
+  padding:10px; border-bottom:1px solid #162033; color:var(--text);
+}
+.table tbody tr:nth-child(even){ background:#0b1328; }
+.table tbody tr:hover{ background:#0e182c; }
+
+/* Largeur actions */
+.table th:last-child, .table td:last-child { width:320px; }
+
+/* ====== Pastille / badge statut ====== */
+.dot{
+  display:inline-block; width:10px; height:10px; border-radius:50%;
+  background:#64748b; margin-right:6px; vertical-align:middle;
+}
+.dot.active{ background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.18); }
+.status-text{ font-weight:600; color:var(--text); }
+
+/* Monospace pour UID / dates */
+.mono{ font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+/* Variante “badge” si besoin */
+.badge{
+  display:inline-flex; align-items:center; gap:8px; padding:4px 10px; border-radius:999px;
+  font-weight:600; font-size:.9rem; border:1px solid var(--line); background:#0f172a; color:#cbd5e1;
+}
+.badge--actif{ background:#06291a; color:#22c55e; border-color:#14532d; }
+.badge--inactif{ background:#0b1328; color:#94a3b8; }
+
+/* ====== Boutons actions ====== */
+.actions{ display:flex; gap:8px; flex-wrap:wrap; }
+.btn{
+  padding:8px 12px; border-radius:8px; cursor:pointer;
+  background:#0f172a; color:var(--text);
+  border:1px solid var(--line);
+  transition: background .15s, transform .05s, box-shadow .15s, border-color .15s;
+}
+.btn:hover{ background:#0b1328; }
+.btn:active{ transform: translateY(1px); }
+.btn--danger{ background:#2a0b0b; border-color:#7f1d1d; color:#fecaca; }
+.btn--primary{ background:#0b2042; border-color:#1e40af; }
+
+/* ====== État vide ====== */
+.empty{
+  text-align:center; padding:20px; color:var(--muted);
+  background:linear-gradient(180deg, var(--panel), #0f172a);
+  border:1px dashed var(--line); border-radius:12px; margin-top:16px;
+}
+
+/* ====== Accessibilité focus visible ====== */
+:where(button, a, input, select):focus-visible{
+  outline:none; box-shadow:0 0 0 3px rgba(30,64,175,.35);
+  border-color:#1e40af;
+}
+
+/* ====== Responsive ======
+   Colonnes actuelles (index 1-based):
+   1 Nom | 2 Prénom | 3 CIN | 4 Statut | 5 Date naissance | 6 Badge | 7 Dernière entrée | 8 Actions
+*/
+@media (max-width: 900px){
+  /* Sur écrans moyens, on peut masquer "Dernière entrée" si besoin */
+  .table th:nth-child(7), .table td:nth-child(7){ display:none; }
+}
+
+@media (max-width: 700px){
+  /* Sur petits écrans, on garde Nom, Prénom, CIN, Statut et Actions.
+     On masque Date naissance (5) et Badge (6) pour aérer.
+     (Dernière entrée (7) est déjà masquée ci-dessus) */
+  .table th:nth-child(5), .table td:nth-child(5){ display:none; } /* Date naissance */
+  .table th:nth-child(6), .table td:nth-child(6){ display:none; } /* Badge */
+  .table th:last-child, .table td:last-child { width:auto; }
+}
+
+/* ====== Pagination ====== */
+.pagination{
+  display:flex; justify-content:space-between; align-items:center;
+  gap:12px; margin-top:12px; flex-wrap:wrap;
+}
+.pagination .info{ color:var(--muted); }
+.pagination .controls{ display:flex; align-items:center; gap:8px; }
+.pagination select{
+  padding:6px 8px; border:1px solid var(--line); border-radius:8px; outline:none;
+  background:#0f172a; color:var(--text);
+}
+
+/* ====== Tri colonnes (headers cliquables) ====== */
+.th-sortable{ cursor:pointer; user-select:none; transition: background-color .15s; }
+.th-sortable:hover{ background:#0b1328; }
+.th-sortable .caret{ font-size:.85em; opacity:.7; margin-left:6px; }

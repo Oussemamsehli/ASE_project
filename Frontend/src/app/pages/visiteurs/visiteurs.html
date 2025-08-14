@@ -1,0 +1,182 @@
+<div class="container">
+
+  <!-- En‑tête / outils -->
+  <div class="header">
+    <h2 style="margin:0;flex:1 1 auto;">Liste des visiteurs</h2>
+
+    <!-- Recherche -->
+    <input
+      type="search"
+      [ngModel]="searchQuery"
+      (ngModelChange)="onSearchChange($event)"
+      placeholder="Rechercher (nom, prénom, CIN, date de naissance, badge)"
+      aria-label="Rechercher par nom, prénom, CIN, date de naissance ou badge"
+    />
+
+    <!-- Filtre actifs -->
+    <label class="toggle" title="Afficher uniquement les visiteurs actifs">
+      <input type="checkbox" [ngModel]="onlyActifs" (ngModelChange)="onOnlyActifsChange($event)" />
+      <span>Actifs uniquement</span>
+    </label>
+
+    <!-- Compteur global -->
+    <div class="counter">
+      Actifs: <strong>{{ actifsCount }}</strong> / Total: <strong>{{ totalCount }}</strong>
+    </div>
+  </div>
+
+  <!-- Tableau -->
+  <table class="table">
+    <thead>
+      <tr>
+        <th
+          class="th-sortable"
+          (click)="sortBy('nom')"
+          [attr.aria-sort]="sortKey==='nom' ? (sortDir===1 ? 'ascending' : 'descending') : 'none'"
+          title="Trier par Nom">
+          Nom
+          <span class="caret" *ngIf="sortKey==='nom'">{{ sortDir===1 ? '▲' : '▼' }}</span>
+        </th>
+
+        <th
+          class="th-sortable"
+          (click)="sortBy('prenom')"
+          [attr.aria-sort]="sortKey==='prenom' ? (sortDir===1 ? 'ascending' : 'descending') : 'none'"
+          title="Trier par Prénom">
+          Prénom
+          <span class="caret" *ngIf="sortKey==='prenom'">{{ sortDir===1 ? '▲' : '▼' }}</span>
+        </th>
+
+        <th title="Numéro de carte d'identité nationale">CIN</th>
+
+        <th>Statut</th>
+
+        <!-- Date naissance (triable) -->
+        <th
+          class="th-sortable"
+          (click)="sortBy('dateNaissance')"
+          [attr.aria-sort]="sortKey==='dateNaissance' ? (sortDir===1 ? 'ascending' : 'descending') : 'none'"
+          title="Trier par Date de naissance">
+          Date naissance
+          <span class="caret" *ngIf="sortKey==='dateNaissance'">{{ sortDir===1 ? '▲' : '▼' }}</span>
+        </th>
+
+        <!-- Badge attribué (triable) -->
+        <th
+          class="th-sortable"
+          (click)="sortBy('badge')"
+          [attr.aria-sort]="sortKey==='badge' ? (sortDir===1 ? 'ascending' : 'descending') : 'none'"
+          title="Trier par Badge attribué">
+          Badge attribué
+          <span class="caret" *ngIf="sortKey==='badge'">{{ sortDir===1 ? '▲' : '▼' }}</span>
+        </th>
+
+        <th
+          class="th-sortable"
+          (click)="sortBy('derniere')"
+          [attr.aria-sort]="sortKey==='derniere' ? (sortDir===1 ? 'ascending' : 'descending') : 'none'"
+          title="Trier par Dernière entrée">
+          Dernière entrée
+          <span class="caret" *ngIf="sortKey==='derniere'">{{ sortDir===1 ? '▲' : '▼' }}</span>
+        </th>
+
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <!-- État chargement -->
+      <tr *ngIf="loading">
+        <td colspan="8" style="padding:16px;color:#64748b;">Chargement…</td>
+      </tr>
+
+      <!-- Lignes -->
+      <tr *ngFor="let visiteur of pagedData; let i = index">
+        <td>{{ visiteur.nom }}</td>
+        <td>{{ visiteur.prenom }}</td>
+        <td>{{ visiteur.cin }}</td>
+
+        <td>
+          <span class="dot" [class.active]="isActif(visiteur)"></span>
+          <span class="status-text">{{ isActif(visiteur) ? 'Actif' : 'Inactif' }}</span>
+        </td>
+
+        <!-- Date naissance -->
+        <td class="mono">{{ visiteur.dateNaissance || '—' }}</td>
+
+        <!-- Badge attribué -->
+        <td class="mono">{{ visiteur.badge?.uid || '—' }}</td>
+
+        <!-- Dernière entrée -->
+        <td [title]="derniereEntree(visiteur) ? (derniereEntree(visiteur) | date:'yyyy-MM-dd HH:mm') : ''">
+          <ng-container *ngIf="derniereEntree(visiteur) as d; else tiret">
+            {{ d | date:'yyyy-MM-dd HH:mm' }}
+          </ng-container>
+          <ng-template #tiret>—</ng-template>
+        </td>
+
+        <td>
+          <div class="actions">
+            <button class="btn" (click)="modifierVisiteur(visiteur.id)" title="Modifier le visiteur">✏️ Modifier</button>
+
+            <!-- Supprimer : ADMIN uniquement -->
+            <button
+              class="btn btn--danger"
+              *appHasAnyRole="['ADMIN']"
+              (click)="supprimerVisiteur(visiteur.id)"
+              title="Supprimer le visiteur">🗑️ Supprimer</button>
+
+            <button class="btn" (click)="voirHistorique(visiteur.id)" title="Voir l'historique">📜 Voir historique</button>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Empty state -->
+      <tr *ngIf="!loading && pagedData.length === 0">
+        <td colspan="8" class="empty">
+          Aucun visiteur ne correspond à votre recherche.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Footer pagination + exports -->
+  <div class="pagination">
+    <div class="info">
+      Affichage <strong>{{ displayedFrom }}</strong>–<strong>{{ displayedTo }}</strong>
+      sur <strong>{{ dataAffichee.length }}</strong> résultats
+    </div>
+
+    <div class="controls">
+      <label>
+        Lignes par page&nbsp;
+        <select [ngModel]="size" (ngModelChange)="onSizeChange($event)">
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+        </select>
+      </label>
+
+      <button class="btn" (click)="goToPage(1)" [disabled]="page===1" aria-label="Première page">«</button>
+      <button class="btn" (click)="prevPage()" [disabled]="page===1" aria-label="Page précédente">‹</button>
+
+      <span>Page <strong>{{ page }}</strong> / <strong>{{ totalPages }}</strong></span>
+
+      <button class="btn" (click)="nextPage()" [disabled]="page===totalPages" aria-label="Page suivante">›</button>
+      <button class="btn" (click)="goToPage(totalPages)" [disabled]="page===totalPages" aria-label="Dernière page">»</button>
+    </div>
+
+    <div style="margin-left:auto; display:flex; gap:8px;">
+      <button class="btn"
+      *appHasAnyRole="['ADMIN']"
+      (click)="exportExcelPro()"
+      title="Exporter Excel (pro)">⬇️ Excel</button>
+
+<button class="btn btn--primary"
+      *appHasAnyRole="['ADMIN']"
+      (click)="exportPDF()"
+      title="Exporter PDF">⬇️ PDF</button>
+    </div>
+  </div>
+</div>

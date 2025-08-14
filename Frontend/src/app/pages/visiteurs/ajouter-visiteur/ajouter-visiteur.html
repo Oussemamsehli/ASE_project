@@ -1,0 +1,154 @@
+<div class="page">
+  <!-- Titre -->
+  <h2 *ngIf="mode === 'ajouter'">➕ Ajouter un nouveau visiteur</h2>
+  <h2 *ngIf="mode === 'modifier'">✏️ Modifier le visiteur</h2>
+
+  <!-- Alerts -->
+  <div class="alert info" *ngIf="loading">⏳ Traitement en cours...</div>
+  <div class="alert info" *ngIf="loadingLists">⏳ Chargement des listes...</div>
+  <div class="alert err" *ngIf="error">{{ error }}</div>
+
+  <!-- Formulaire -->
+  <form
+    class="form"
+    novalidate
+    #f="ngForm"
+    (ngSubmit)="f.valid && enregistrerVisiteur()"
+  >
+    <!-- Nom -->
+    <label for="nom">Nom <span class="req">*</span></label>
+    <input
+      #nomInput
+      id="nom"
+      type="text"
+      class="form-control"
+      name="nom"
+      [(ngModel)]="nom"
+      #nomCtrl="ngModel"
+      required
+      minlength="2"
+      autocomplete="family-name"
+      placeholder="Ex: Dupont"
+    />
+    <small *ngIf="nomCtrl.invalid && nomCtrl.touched" style="color:#ef4444;">
+      Le nom est requis (min. 2 caractères).
+    </small>
+
+    <!-- Prénom -->
+    <label for="prenom">Prénom <span class="req">*</span></label>
+    <input
+      id="prenom"
+      type="text"
+      class="form-control"
+      name="prenom"
+      [(ngModel)]="prenom"
+      #prenomCtrl="ngModel"
+      required
+      minlength="2"
+      autocomplete="given-name"
+      placeholder="Ex: Sami"
+    />
+    <small *ngIf="prenomCtrl.invalid && prenomCtrl.touched" style="color:#ef4444;">
+      Le prénom est requis (min. 2 caractères).
+    </small>
+
+    <!-- Date de naissance (NOUVEAU) -->
+    <label for="dateNaissance">Date de naissance</label>
+    <input
+      id="dateNaissance"
+      type="date"
+      class="form-control"
+      name="dateNaissance"
+      [(ngModel)]="dateNaissance"
+      placeholder="yyyy-mm-dd"
+      autocomplete="bday"
+    />
+
+    <!-- CIN -->
+    <label for="cin">CIN <span class="req">*</span></label>
+    <input
+      id="cin"
+      type="text"
+      class="form-control"
+      name="cin"
+      [(ngModel)]="cin"
+      #cinCtrl="ngModel"
+      required
+      minlength="6"
+      placeholder="Ex: 12345678"
+      autocomplete="off"
+      inputmode="numeric"
+    />
+    <small *ngIf="cinCtrl.invalid && cinCtrl.touched" style="color:#ef4444;">
+      La CIN est requise (min. 6 chiffres).
+    </small>
+
+    <div class="hr"></div>
+
+    <!-- Toggle entrée immédiate -->
+    <label class="checkbox" for="enterNow">
+      <input
+        id="enterNow"
+        type="checkbox"
+        name="enterNow"
+        [(ngModel)]="enterNow"
+        (change)="onToggleEnterNow()"
+      />
+      ➡️ Entrer maintenant (création + historique immédiat)
+    </label>
+
+    <!-- Choix badge + destination si entrée immédiate -->
+    <div class="grid-2" *ngIf="enterNow">
+      <div>
+        <label for="badgeId">Badge disponible <span class="req">*</span></label>
+        <select
+          id="badgeId"
+          class="form-control"
+          name="badgeId"
+          [(ngModel)]="badgeId"
+          #badgeCtrl="ngModel"
+          [required]="enterNow"
+        >
+          <option [ngValue]="null" disabled>— choisir —</option>
+          <option *ngFor="let b of badges" [ngValue]="b.id">
+            {{ b.uid }} ({{ b.statut }})
+          </option>
+          <option *ngIf="badges?.length === 0" [ngValue]="null" disabled>
+            Aucun badge disponible
+          </option>
+        </select>
+        <small *ngIf="badgeCtrl.invalid && badgeCtrl.touched && enterNow" style="color:#ef4444;">
+          Sélectionnez un badge.
+        </small>
+      </div>
+
+      <div>
+        <label for="destinationId">Destination <span class="req">*</span></label>
+        <select
+          id="destinationId"
+          class="form-control"
+          name="destinationId"
+          [(ngModel)]="destinationId"
+          #destCtrl="ngModel"
+          [required]="enterNow"
+        >
+          <option [ngValue]="null" disabled>— choisir —</option>
+          <option *ngFor="let d of destinations" [ngValue]="d.id">
+            {{ d.nom }}
+          </option>
+        </select>
+        <small *ngIf="destCtrl.invalid && destCtrl.touched && enterNow" style="color:#ef4444;">
+          Sélectionnez une destination.
+        </small>
+      </div>
+    </div>
+
+    <!-- Bouton principal -->
+    <button
+      type="submit"
+      [disabled]="loading || f.invalid || (enterNow && (!badgeId || !destinationId))"
+    >
+      {{ mode === 'ajouter' ? '✅ Ajouter' : '💾 Enregistrer les modifications' }}
+    </button>
+  </form>
+</div>

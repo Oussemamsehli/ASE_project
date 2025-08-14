@@ -1,0 +1,96 @@
+<a class="back" routerLink="/visiteurs">
+  <span class="icon">←</span> Retour à la liste des visiteurs
+</a>
+
+<header class="header">
+  <h1 class="title">✏️ Modifier le visiteur</h1>
+  <div class="sub">Mets à jour les informations et les affectations en toute simplicité.</div>
+</header>
+
+<div class="toast toast--success" *ngIf="successMsg">{{ successMsg }}</div>
+<div class="toast toast--error" *ngIf="error">{{ error }}</div>
+
+<div class="grid">
+  <!-- Infos visiteur -->
+  <section class="card">
+    <h3 class="card__title">Informations</h3>
+
+    <div class="field">
+      <label>Nom</label>
+      <input class="input" [(ngModel)]="model.nom" placeholder="Ex. Abidi" />
+    </div>
+
+    <div class="field">
+      <label>Prénom</label>
+      <input class="input" [(ngModel)]="model.prenom" placeholder="Ex. Youssef" />
+    </div>
+
+    <div class="field">
+      <label>CIN</label>
+      <input class="input" [(ngModel)]="model.cin" placeholder="Ex. 12345624" />
+    </div>
+
+    <!-- ✅ Nouveau champ -->
+    <div class="field">
+      <label>Date de naissance</label>
+      <input type="date" class="input" [(ngModel)]="model.dateNaissance" />
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--primary" (click)="enregistrer()" [disabled]="saving">
+        <span class="loader" *ngIf="saving"></span>
+        <span *ngIf="!saving">💾 Enregistrer les modifications</span>
+        <span *ngIf="saving">Enregistrement…</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Affectations -->
+  <section class="card">
+    <h3 class="card__title">Affectations</h3>
+
+    <!-- Badge -->
+    <div class="block">
+      <div class="field">
+        <label>Badge</label>
+        <div class="row">
+          <select class="select" [(ngModel)]="selectedBadgeId">
+            <option [ngValue]="null">— Aucun —</option>
+            <option *ngFor="let b of badges" [ngValue]="b.id">{{ b.uid || ('#' + b.id) }}</option>
+          </select>
+          <button class="btn" (click)="appliquerBadge()" [disabled]="!selectedBadgeId && !model.badge?.id">Appliquer</button>
+        </div>
+        <div class="meta">
+          Badge actuel :
+          <span class="pill pill--muted" *ngIf="!model.badge">— Aucun —</span>
+          <span class="pill" *ngIf="model.badge as b">{{ b.uid || ('#' + b.id) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Destination -->
+    <div class="block">
+      <div class="field">
+        <label>Destination</label>
+        <div class="row">
+          <select class="select" [(ngModel)]="selectedDestinationId">
+            <option [ngValue]="null">— Choisir un département —</option>
+            <option *ngFor="let d of destinations" [ngValue]="d.id">{{ d.nom }}</option>
+          </select>
+          <button class="btn" (click)="appliquerDestination()" [disabled]="!selectedDestinationId">Appliquer</button>
+        </div>
+        <div class="meta">
+          Destination actuelle :
+          <span class="pill" *ngIf="selectedDestinationId as did; else noDest">
+            {{ getDestName(did) }}
+          </span>
+          <ng-template #noDest>
+            <span class="pill pill--muted">— Aucune —</span>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

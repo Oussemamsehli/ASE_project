@@ -1,0 +1,37 @@
+<div class="page">
+  <div class="card">
+    <h2>{{ editMode() ? 'Modifier un badge' : 'Ajouter un badge' }}</h2>
+
+    <div *ngIf="loading()" class="muted">Chargement…</div>
+    <div *ngIf="error()" class="alert">{{ error() }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading()">
+      <!-- UID -->
+      <label class="field">
+        <span>UID</span>
+        <input type="text" formControlName="uid" placeholder="Ex: UID-10001" />
+        <small class="err" *ngIf="hasErr('uid','required')">UID obligatoire.</small>
+        <small class="err" *ngIf="hasErr('uid','minlength')">Au moins 3 caractères.</small>
+        <small class="err" *ngIf="hasErr('uid','maxlength')">60 caractères max.</small>
+      </label>
+
+      <!-- Statut : visible UNIQUEMENT en modification -->
+      <label class="field" *ngIf="editMode()">
+        <span>Statut</span>
+        <select formControlName="statut">
+          <option value="Disponible">Disponible</option>
+          <option value="Attribue">Attribué</option>
+          <option value="Perdu">Perdu</option>
+          <option value="HorsService">Hors service</option>
+        </select>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn" (click)="cancel()">Annuler</button>
+        <button type="submit" class="btn primary" [disabled]="saving() || form.invalid">
+          {{ saving() ? 'Enregistrement…' : (editMode() ? 'Enregistrer' : 'Créer') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

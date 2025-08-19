@@ -1,0 +1,163 @@
+<!-- src/app/pages/historique/historique.html -->
+<a routerLink="/" class="back-link">🔙 Retour</a>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h2 class="title" style="margin:0;">
+      📜 Historique
+      <ng-container *ngIf="visiteur; else simple">
+        — <span class="status-text">{{ visiteur!.nom }} {{ visiteur!.prenom }}</span>
+      </ng-container>
+      <ng-template #simple>
+        <span *ngIf="visiteurId" class="status-text">— visiteur #{{ visiteurId }}</span>
+      </ng-template>
+    </h2>
+
+    <!-- Boutons export (ADMIN only) -->
+    <div style="margin-left:auto;display:flex;gap:8px;">
+      <button class="btn" *appHasAnyRole="['ADMIN']" (click)="exportExcelPro()" title="Exporter Excel (pro)">⬇️ Excel</button>
+      <button class="btn btn--primary" *appHasAnyRole="['ADMIN']" (click)="exportPdf()" title="Exporter PDF">⬇️ PDF</button>
+    </div>
+  </div>
+
+  <!-- META VISITEUR -->
+  <div class="meta" *ngIf="visiteur">
+    <span class="status">
+      <span class="dot" [class.active]="visiteur!.statut === 'Actif'"></span>
+      <span class="status-text">{{ visiteur!.statut }}</span>
+    </span>
+
+    <span class="muted" *ngIf="visiteur!.derniereEntree">
+      Dernière entrée : <span class="mono">{{ visiteur!.derniereEntree }}</span>
+    </span>
+  </div>
+
+  <!-- ALERTS -->
+  <div *ngIf="loading" class="empty">⏳ Chargement…</div>
+  <div *ngIf="error" class="empty" style="border-color:#7f1d1d;color:#fecaca;">
+    ⚠ {{ error }}
+  </div>
+
+  <!-- BARRE DE FILTRES -->
+  <div class="filters">
+    <div class="row">
+      <input
+        class="input"
+        type="text"
+        placeholder="Rechercher (UID, destination, nom, prénom)"
+        [(ngModel)]="q"
+        (ngModelChange)="onFiltersChanged()"
+      />
+
+      <input
+        class="input sm"
+        type="text"
+        placeholder="UID"
+        [(ngModel)]="qUid"
+        (ngModelChange)="onFiltersChanged()"
+      />
+
+      <input
+        class="input"
+        type="text"
+        placeholder="Destination"
+        [(ngModel)]="qDest"
+        (ngModelChange)="onFiltersChanged()"
+      />
+
+      <label class="chk">
+        <input type="checkbox" [(ngModel)]="onlyOpen" (change)="onFiltersChanged()" />
+        <span>Ouverts seulement</span>
+      </label>
+    </div>
+
+    <div class="row">
+      <label class="lbl">Période</label>
+      <input class="input sm" type="datetime-local" [(ngModel)]="from" (change)="onFiltersChanged()" />
+      <span class="sep">→</span>
+      <input class="input sm" type="datetime-local" [(ngModel)]="to" (change)="onFiltersChanged()" />
+
+      <button class="btn ghost" (click)="from=''; to=''; onFiltersChanged()">Réinitialiser</button>
+
+      <span class="spacer"></span>
+
+      <label class="lbl">Trier par</label>
+      <select class="input sm" [(ngModel)]="sortKey" (change)="onFiltersChanged()">
+        <option value="dateEntree">Date entrée</option>
+        <option value="dateSortie">Date sortie</option>
+        <option value="badgeUid">Badge UID</option>
+        <option value="destination">Destination</option>
+      </select>
+
+      <button class="btn ghost sm" (click)="sortDir = (sortDir==='asc' ? 'desc' : 'asc'); onFiltersChanged()">
+        Sens: {{ sortDir==='asc' ? '⬆︎ asc' : '⬇︎ desc' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <table class="table" *ngIf="!loading && total>0; else emptyState">
+    <thead>
+      <tr>
+        <th>
+          Badge UID
+          <button class="th-sort" (click)="sortKey='badgeUid'; sortDir = (sortDir==='asc'?'desc':'asc'); onFiltersChanged()">⇅</button>
+        </th>
+        <th>
+          Destination
+          <button class="th-sort" (click)="sortKey='destination'; sortDir = (sortDir==='asc'?'desc':'asc'); onFiltersChanged()">⇅</button>
+        </th>
+        <th>
+          Date entrée
+          <button class="th-sort" (click)="sortKey='dateEntree'; sortDir = (sortDir==='asc'?'desc':'asc'); onFiltersChanged()">⇅</button>
+        </th>
+        <th>
+          Date sortie
+          <button class="th-sort" (click)="sortKey='dateSortie'; sortDir = (sortDir==='asc'?'desc':'asc'); onFiltersChanged()">⇅</button>
+        </th>
+        <th>Durée</th>
+        <th style="width:1%;">Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let h of pageItems; trackBy: trackById">
+        <td class="mono">{{ h.badge?.uid || '—' }}</td>
+        <td>{{ h.destination?.nom || '—' }}</td>
+        <td class="mono">{{ h.dateEntree || '—' }}</td>
+        <td class="mono">{{ h.dateSortie || '—' }}</td>
+        <td class="mono">
+          {{ h.dureeFormatee || (h.dureeSecondes | dureeFormat) || (h.duree | dureeFormat) || '—' }}
+        </td>
+        <td class="actions">
+          <button
+            class="btn sm btn--primary"
+            *ngIf="isOpen(h)"
+            [disabled]="closingId===h.id"
+            [attr.aria-busy]="closingId===h.id"
+            (click)="close(h)">
+            {{ closingId===h.id ? 'Fermeture…' : 'Clôturer' }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- PAGINATION BOTTOM -->
+  <div class="pager" *ngIf="!loading && total>0">
+    <div class="left"></div>
+    <div class="right">
+      <button class="btn sm" (click)="prev()" [disabled]="pageIndex===0">◀ Préc.</button>
+      <span class="muted">Page {{ pageIndex+1 }} / {{ pagesCount }}</span>
+      <button class="btn sm" (click)="next()" [disabled]="pageIndex>=pagesCount-1">Suiv. ▶</button>
+    </div>
+  </div>
+
+  <!-- EMPTY -->
+  <ng-template #emptyState>
+    <div class="empty">Aucun historique.</div>
+  </ng-template>
+
+</div>

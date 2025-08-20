@@ -1,0 +1,43 @@
+<a routerLink="/destinations" class="back-link">🔙 Retour à la liste</a>
+
+<div class="page">
+  <div class="card">
+    @if (isEdit()) {
+      <h2>✏️ Modifier une destination</h2>
+    } @else {
+      <h2>➕ Nouvelle destination</h2>
+    }
+
+    <!-- Erreurs globales -->
+    @if (error()) {
+      <div class="alert err">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+      <!-- Nom -->
+      <label class="field">
+        <span>Nom <span class="req">*</span></span>
+        <input type="text" formControlName="nom" placeholder="Ex : Salle de réunion A" />
+        @if (form.controls['nom'].touched && form.controls['nom'].invalid) {
+          <small class="err">
+            Le nom est obligatoire (min. 2 caractères).
+          </small>
+        }
+      </label>
+
+      <!-- Description -->
+      <label class="field">
+        <span>Description</span>
+        <textarea rows="3" formControlName="description" placeholder="Optionnel : informations complémentaires"></textarea>
+      </label>
+
+      <!-- Actions -->
+      <div class="actions">
+        <a class="btn" routerLink="/destinations">Annuler</a>
+        <button class="btn primary" type="submit" [disabled]="form.invalid || saving()">
+          {{ saving() ? 'Enregistrement…' : '💾 Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

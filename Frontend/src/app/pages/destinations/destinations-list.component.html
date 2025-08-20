@@ -1,0 +1,55 @@
+<!-- src/app/pages/destinations/destinations-list.component.html -->
+<a routerLink="/" class="back-link">🔙 Retour</a>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <h2>📍 Destinations</h2>
+    <a class="btn primary" routerLink="/destinations/add">➕ Ajouter</a>
+  </div>
+
+  <!-- ALERTS -->
+  @if (loading()) {
+    <div class="empty">Chargement…</div>
+  }
+  @if (error()) {
+    <div class="empty" style="border-color:#7f1d1d;color:#fecaca;">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- TABLE -->
+  @if (!loading() && rows().length > 0) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Description</th>
+          <th style="width:240px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of rows(); track d.id) {
+          <tr>
+            <td class="status-text">{{ d.nom }}</td>
+            <td>
+              @if (d.description && d.description.trim().length > 0) {
+                {{ d.description }}
+              } @else {
+                —
+              }
+            </td>
+            <td class="actions">
+              <a class="btn sm btn--primary" [routerLink]="['/destinations/edit', d.id]">✏️ Modifier</a>
+              <button class="btn sm btn--danger" (click)="supprimer(d)">🗑️ Supprimer</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <div class="empty">
+      Aucune destination trouvée.
+    </div>
+  }
+</div>

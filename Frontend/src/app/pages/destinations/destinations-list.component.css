@@ -1,0 +1,54 @@
+/* ====== Layout ====== */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 12px; }
+
+.back-link{ display:inline-flex; gap:.5rem; color:#8b94ad; text-decoration:none; margin-bottom:10px; }
+.back-link:hover{ color:var(--text); }
+
+.header{ display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+
+/* ====== Boutons ====== */
+.btn{
+  padding:8px 12px; border-radius:8px; cursor:pointer;
+  background:#0f172a; color:var(--text);
+  border:1px solid var(--line);
+  transition: background .15s, transform .05s;
+  text-decoration:none;
+}
+.btn:hover{ background:#0b1328; }
+.btn:active{ transform: translateY(1px); }
+.btn--danger{ background:#2a0b0b; border-color:#7f1d1d; color:#fecaca; }
+.btn--primary{ background:#0b2042; border-color:#1e40af; }
+.btn.sm{ padding:6px 10px; font-size:.9rem; }
+
+.actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+/* ====== Table ====== */
+.table{ width:100%; border-collapse:collapse; }
+.table thead th{
+  text-align:left; padding:10px; background:#0e1526; color:var(--muted);
+  border-bottom:2px solid var(--line);
+  position:sticky; top:0; z-index:1;
+  box-shadow:0 1px 0 0 var(--line);
+}
+.table tbody td{
+  padding:10px; border-bottom:1px solid #162033; color:var(--text);
+}
+.table tbody tr:nth-child(even){ background:#0b1328; }
+.table tbody tr:hover{ background:#0e182c; }
+
+/* ====== Utils ====== */
+.mono{ font-family: ui-monospace, Menlo, Consolas, monospace; }
+.status-text{ font-weight:600; color:var(--text); }
+
+/* ====== État vide ====== */
+.empty{
+  text-align:center; padding:20px; color:var(--muted);
+  background:linear-gradient(180deg, var(--panel), #0f172a);
+  border:1px dashed var(--line); border-radius:12px; margin-top:16px;
+}
+
+/* ====== Focus visible ====== */
+:where(button, a):focus-visible{
+  outline:none; box-shadow:0 0 0 3px rgba(30,64,175,.35);
+  border-color:#1e40af;
+}

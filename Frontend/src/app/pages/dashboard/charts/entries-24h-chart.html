@@ -1,0 +1,15 @@
+<div class="panel">
+  <div class="title">Entrées par heure (24h)</div>
+
+  <div *ngIf="showNote" class="note">
+    Affichage des <b>dernières 24h</b>. Sélectionne “1 jour” pour aligner avec les filtres.
+  </div>
+
+  <div *ngIf="loading" class="skeleton"></div>
+  <div *ngIf="!loading && error" class="note error">{{ error }}</div>
+  <div *ngIf="!loading && !error && noData" class="note">Aucune donnée sur les dernières 24h.</div>
+
+  <div class="chart-container">
+    <canvas #cv></canvas>
+  </div>
+</div>

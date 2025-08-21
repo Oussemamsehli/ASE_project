@@ -1,0 +1,16 @@
+<div class="panel">
+  <div class="title">
+    Visites (période sélectionnée)
+    <span class="range" *ngIf="current">
+      — {{ fmt(current.from) }} → {{ fmt(current.to) }}
+    </span>
+  </div>
+
+  <div *ngIf="loading" class="skeleton"></div>
+  <div *ngIf="!loading && error" class="note">{{ error }}</div>
+  <div *ngIf="!loading && !error && noData" class="note">Aucune donnée pour cette période.</div>
+
+  <div class="chart-box">
+    <canvas #cv></canvas>
+  </div>
+</div>

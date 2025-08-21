@@ -1,0 +1,37 @@
+<!-- src/app/pages/dashboard/tables/overdue-table.html -->
+<div class="panel">
+  <div class="header">
+    <div class="title">Badges en retard (≥ {{ threshold }} min)</div>
+    <div class="actions">
+      <input class="input" type="number" [(ngModel)]="threshold" min="30" step="15" />
+      <button class="btn ghost" (click)="load()">Appliquer</button>
+      <button class="btn ghost" (click)="exportXLSX()">⬇ Excel</button>
+      <button class="btn ghost" (click)="exportPDF()">⬇ PDF</button>
+    </div>
+  </div>
+
+  <table class="tbl" *ngIf="rows.length; else empty">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Badge</th>
+        <th>Destination</th>
+        <th>Entrée</th>
+        <th>Écoulé (h)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of rows; trackBy: trackById">
+        <td class="name">{{ (r.nom || '') + ' ' + (r.prenom || '') }}</td>
+        <td>{{ r.badgeUid || '—' }}</td>
+        <td>{{ r.destination || '—' }}</td>
+        <td>{{ r.dateEntree | date:'yyyy-MM-dd HH:mm' }}</td>
+        <td class="mono warn">{{ fmtHM(r.minutes) }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ng-template #empty>
+    <div class="empty">Aucun retard détecté</div>
+  </ng-template>
+</div>

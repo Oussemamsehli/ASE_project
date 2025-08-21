@@ -1,0 +1,13 @@
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.title{font-weight:700}
+.actions{display:flex;gap:8px}
+.input{background:#0b1220;border:1px solid var(--line);color:var(--text);padding:6px 8px;border-radius:10px}
+
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px;border-top:1px solid var(--line)}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px}
+.rank{width:40px;text-align:center;color:var(--muted)}
+.name{font-weight:600}
+.mono{font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);padding:8px}

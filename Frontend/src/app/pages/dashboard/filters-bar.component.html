@@ -1,0 +1,29 @@
+<div class="filters">
+  <div class="left">
+    <label>Période</label>
+    <select [(ngModel)]="preset" (ngModelChange)="onPresetChange()" class="select">
+      <option [ngValue]="'day'">1 jour</option>
+      <option [ngValue]="'week'">1 semaine</option>
+      <option [ngValue]="'month'">1 mois</option>
+      <option [ngValue]="'year'">1 année</option>
+    </select>
+  </div>
+
+  <div class="mid">
+    <div class="row">
+      <span>Du</span>
+      <input class="dt" type="datetime-local" [(ngModel)]="fromLocal">
+      <span>Au</span>
+      <input class="dt" type="datetime-local" [(ngModel)]="toLocal">
+      <button class="btn" (click)="applyCustomRange()">Appliquer</button>
+      <button class="btn ghost" (click)="resetToPreset('week')">Réinitialiser</button>
+    </div>
+    <div class="error" *ngIf="error">{{ error }}</div>
+  </div>
+
+  <div class="right">
+    <div class="chip">Du <strong>{{ fromLocal.replace('T',' ') }}</strong></div>
+    <div class="chip">Au <strong>{{ toLocal.replace('T',' ') }}</strong></div>
+    <div class="hint">Le filtre s’applique aux widgets compatibles (charts & tables connectés).</div>
+  </div>
+</div>

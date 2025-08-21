@@ -1,0 +1,54 @@
+<div class="dash">
+  <h2>Tableau de bord</h2>
+
+  <!-- Barre de scan -->
+  <div class="topbar">
+    <scan-bar (scanned)="onScanned($event)"></scan-bar>
+    <!-- 🔥 plus de bouton ici -->
+  </div>
+
+  <!-- KPI -->
+  <app-kpi-cards></app-kpi-cards>
+
+  <!-- Filtres Globaux (ADMIN only) -->
+  <app-filters-bar *appHasAnyRole="['ADMIN']"></app-filters-bar>
+
+  <!-- Charts (ADMIN only) -->
+  <details *appHasAnyRole="['ADMIN']">
+    <div class="grid3">
+      <app-entries-24h-chart></app-entries-24h-chart>
+      <app-visits-7d-chart></app-visits-7d-chart>
+      <app-destination-share-chart></app-destination-share-chart>
+    </div>
+  </details>
+
+  <!-- Tables (Accordéon) -->
+  <div class="tables-accordion">
+    <details>
+      <summary>Présences</summary>
+      <app-presences-table></app-presences-table>
+    </details>
+
+    <details>
+      <summary>Retards</summary>
+      <app-overdue-table></app-overdue-table>
+    </details>
+
+    <!-- Top Visiteurs — ADMIN only -->
+    <details *appHasAnyRole="['ADMIN']">
+      <summary>Top Visiteurs</summary>
+      <app-top-visitors-table></app-top-visitors-table>
+    </details>
+  </div>
+
+  <!-- ✅ Maintenance (ADMIN) — placé en bas -->
+  <details *appHasAnyRole="['ADMIN']" class="admin-maint">
+    <summary>⚠️ Maintenance (ADMIN)</summary>
+    <div class="maint-body">
+      <p class="muted">
+        Action destructive : supprime <strong>tous</strong> les visiteurs et <strong>tout</strong> l’historique.
+      </p>
+      <button class="btn danger" (click)="confirmReset()">♻️ Reset DB</button>
+    </div>
+  </details>
+</div>

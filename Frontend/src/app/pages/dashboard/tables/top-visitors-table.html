@@ -1,0 +1,31 @@
+<div class="panel">
+  <div class="header">
+    <div class="title">Top visiteurs (selon période)</div>
+    <div class="actions">
+      <select class="input" [(ngModel)]="limit" (ngModelChange)="onLimitChange($event)">
+        <option [ngValue]="5">Top 5</option>
+        <option [ngValue]="10">Top 10</option>
+        <option [ngValue]="15">Top 15</option>
+      </select>
+      <button class="btn ghost" (click)="exportXLSX()">⬇ Excel</button>
+      <button class="btn ghost" (click)="exportPDF()">⬇ PDF</button>
+    </div>
+  </div>
+
+  <table class="tbl" *ngIf="rows?.length; else empty">
+    <thead>
+      <tr><th>#</th><th>Nom</th><th>Visites</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of rows; let i = index; trackBy: trackById">
+        <td class="rank">{{ i + 1 }}</td>
+        <td class="name">{{ r.nom }} {{ r.prenom }}</td>
+        <td class="mono">{{ r.visits }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ng-template #empty>
+    <div class="empty">Aucune donnée</div>
+  </ng-template>
+</div>

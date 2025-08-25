@@ -1,0 +1,117 @@
+<!-- LAYOUT GRILLE (2 colonnes : sidebar | contenu) -->
+<div class="layout">
+  <nav class="sidebar" [ngClass]="{ 'collapsed': collapsed(), 'open': openMobile() }">
+    <div class="sb-top">
+      <div class="logo">BadgeFlow</div>
+      <input #q type="text" id="sidebarSearch" placeholder="Rechercher..." [value]="search()" (input)="onSearch(q.value)">
+      <button class="collapse-btn hide-on-mobile" type="button" (click)="toggleCollapse()" aria-label="Réduire le menu">
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <button class="collapse-btn show-on-mobile" type="button" (click)="closeSidebarMobile()" aria-label="Fermer le menu">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="menu">
+
+      <!-- Dashboard (visible ADMIN & AGENT) -->
+      <ng-container *ngIf="fitQuery('Dashboard')">
+        <a *appHasAnyRole="['ADMIN','AGENT']"
+           routerLink="/dashboard" routerLinkActive="active" class="item">
+          <span class="material-symbols-outlined">dashboard</span>
+          <span class="label">Dashboard</span>
+        </a>
+      </ng-container>
+
+      <!-- Gestion des Visiteurs -->
+      <div class="section" [ngClass]="{ 'open': isOpen('visiteurs') }">
+        <button class="section-head" type="button" (click)="toggleGroup('visiteurs')"
+                [attr.aria-expanded]="isOpen('visiteurs')" aria-controls="grp-visiteurs">
+          <span class="material-symbols-outlined">group</span>
+          <span class="label">Gestion des Visiteurs</span>
+          <span class="material-symbols-outlined caret">expand_more</span>
+        </button>
+
+        <div class="section-body" id="grp-visiteurs" [ngClass]="{ 'open': isOpen('visiteurs') }">
+          <!-- on filtre par recherche via filtered(), puis par rôle via appHasAnyRole -->
+          <ng-container *ngFor="let it of filtered(groupVisiteurs)">
+            <a *appHasAnyRole="it.onlyAdmin ? ['ADMIN'] : ['ADMIN','AGENT']"
+               [routerLink]="it.route" routerLinkActive="active"
+               class="subitem" [ngClass]="{ 'only-admin': it.onlyAdmin }">
+              <span class="material-symbols-outlined">{{ it.icon }}</span>
+              <span class="label">{{ it.label }}</span>
+            </a>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Gestion des Badges -->
+      <div class="section" [ngClass]="{ 'open': isOpen('badges') }">
+        <button class="section-head" type="button" (click)="toggleGroup('badges')"
+                [attr.aria-expanded]="isOpen('badges')" aria-controls="grp-badges">
+          <span class="material-symbols-outlined">loyalty</span>
+          <span class="label">Gestion des Badges</span>
+          <span class="material-symbols-outlined caret">expand_more</span>
+        </button>
+
+        <div class="section-body" id="grp-badges" [ngClass]="{ 'open': isOpen('badges') }">
+          <ng-container *ngFor="let it of filtered(groupBadges)">
+            <!-- Règle spécifique demandée :
+                 - 'Badges' (liste) : ADMIN & AGENT
+                 - 'Ajouter badge' : ADMIN only
+                 On utilise it.onlyAdmin si déjà configuré dans ton tableau, sinon on force par libellé. -->
+            <a *appHasAnyRole="(it.label === 'Badges') ? ['ADMIN','AGENT'] : (it.onlyAdmin ? ['ADMIN'] : ['ADMIN','AGENT'])"
+               [routerLink]="it.route" routerLinkActive="active"
+               class="subitem" [ngClass]="{ 'only-admin': it.onlyAdmin }">
+              <span class="material-symbols-outlined">{{ it.icon }}</span>
+              <span class="label">{{ it.label }}</span>
+            </a>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Gestion des Destinations (Admin only) -->
+      <div class="section" *appHasAnyRole="['ADMIN']" [ngClass]="{ 'open': isOpen('destinations') }">
+        <button class="section-head" type="button" (click)="toggleGroup('destinations')"
+                [attr.aria-expanded]="isOpen('destinations')" aria-controls="grp-dest">
+          <span class="material-symbols-outlined">explore</span>
+          <span class="label">Gestion des Destinations</span>
+          <span class="material-symbols-outlined caret">expand_more</span>
+        </button>
+
+        <div class="section-body" id="grp-dest" [ngClass]="{ 'open': isOpen('destinations') }">
+          <ng-container *ngFor="let it of filtered(groupDestinations)">
+            <a *appHasAnyRole="['ADMIN']"
+               [routerLink]="it.route" routerLinkActive="active" class="subitem">
+              <span class="material-symbols-outlined">{{ it.icon }}</span>
+              <span class="label">{{ it.label }}</span>
+            </a>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Historique (ADMIN only) -->
+      <ng-container *ngIf="fitQuery('Historique')">
+        <a *appHasAnyRole="['ADMIN']"
+           routerLink="/historique" routerLinkActive="active" class="item">
+          <span class="material-symbols-outlined">history</span>
+          <span class="label">Historique</span>
+        </a>
+      </ng-container>
+
+      <!-- Logout (tous rôles) -->
+      <button class="item danger" type="button" (click)="logout()">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="label">Logout</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CONTENU -->
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<!-- Backdrop mobile HORS de la grille -->
+<div class="backdrop" [ngClass]="{ 'show': openMobile() }" (click)="closeSidebarMobile()"></div>

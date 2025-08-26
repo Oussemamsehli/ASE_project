@@ -1,0 +1,120 @@
+<a routerLink="/" class="back-link">🔙 Retour</a>
+
+<div class="page">
+  <!-- Header + actions -->
+  <div class="header">
+    <h2>Badges</h2>
+    <div class="actions">
+      <a routerLink="/badges/add" class="btn primary">➕ Ajouter un badge</a>
+      <button class="btn ghost" (click)="load()">⟳ Actualiser</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="card">
+      <div class="label">Total</div>
+      <div class="value">{{ total() }}</div>
+    </div>
+    <div class="card ok">
+      <div class="label">Disponibles</div>
+      <div class="value">{{ disponibles() }}</div>
+    </div>
+    <div class="card warn">
+      <div class="label">Attribués</div>
+      <div class="value">{{ attribues() }}</div>
+    </div>
+    <div class="card danger">
+      <div class="label">Perdus</div>
+      <div class="value">{{ perdus() }}</div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters">
+    <input
+      type="search"
+      placeholder="Rechercher par UID ou ID…"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event); page.set(1)"
+    />
+    <select
+      [ngModel]="statut()"
+      (ngModelChange)="statut.set($event); page.set(1)"
+    >
+      <option value="ALL">Tous les statuts</option>
+      <option value="Disponible">Disponible</option>
+      <option value="Attribue">Attribué</option>
+      <option value="Perdu">Perdu</option>
+    </select>
+    <button class="btn ghost" (click)="clearFilters()">Effacer</button>
+  </div>
+
+  <!-- Table / Loader / Erreur -->
+  <div *ngIf="loading(); else content" class="loader">Chargement…</div>
+  <ng-template #content>
+    <div *ngIf="error()" class="error">{{ error() }}</div>
+
+    <div class="table-wrapper" *ngIf="paged().length; else empty">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width:80px">ID</th>
+            <th>UID</th>
+            <th style="width:140px">Statut</th>
+            <th style="width:220px">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let b of paged()">
+            <td>#{{ b.id }}</td>
+            <td class="mono">{{ b.uid }}</td>
+            <td>
+              <span class="badge" [class.badge-ok]="b.statut==='Disponible'"
+                                 [class.badge-warn]="b.statut==='Attribue'"
+                                 [class.badge-danger]="b.statut==='Perdu'">
+                {{ b.statut }}
+              </span>
+            </td>
+            <td class="row-actions">
+              <a class="btn sm" [routerLink]="['/badges/edit', b.id]">✏️ Modifier</a>
+              <button class="btn sm danger" (click)="delete(b)">🗑️ Supprimer</button>
+              <td class="row-actions">
+                <a class="btn sm" [routerLink]="['/badges/edit', b.id]">✏️ Modifier</a>
+                <button class="btn sm danger" (click)="delete(b)">🗑️ Supprimer</button>
+              
+                <!-- ⬇️ Nouveau -->
+                <button class="btn sm" (click)="assignPrompt(b)">🔗 Attribuer</button>
+                <button class="btn sm" (click)="unassign(b)">♻️ Retirer</button>
+              </td>
+            
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #empty>
+      <div class="empty">
+        Aucun badge trouvé.<br />
+        <a routerLink="/badges/add" class="btn primary sm" style="margin-top:10px;">Ajouter un badge</a>
+      </div>
+    </ng-template>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button class="btn sm" (click)="prev()" [disabled]="page()===1">Précédent</button>
+      <span>Page {{ page() }} / {{ totalPages() }}</span>
+      <button class="btn sm" (click)="next()" [disabled]="page()===totalPages()">Suivant</button>
+
+      <select
+        [ngModel]="pageSize()"
+        (ngModelChange)="pageSize.set($event); page.set(1)"
+      >
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+      </select>
+    </div>
+  </ng-template>
+</div>

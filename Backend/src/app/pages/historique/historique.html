@@ -1,0 +1,24 @@
+<h2>📜 Historique du visiteur ID {{ visiteurId }}</h2>
+
+<table border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+  <thead style="background-color: #f0f0f0;">
+    <tr>
+      <th>Badge UID</th>
+      <th>Destination</th>
+      <th>Date entrée</th>
+      <th>Date sortie</th>
+      <th>Durée</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let h of historiqueList">
+      <td>{{ h.badge?.uid }}</td>
+      <td>{{ h.destination?.nom }}</td>
+      <td>{{ h.dateEntree }}</td>
+      <td>{{ h.dateSortie || '-' }}</td>
+      <td>{{ h.duree | dureeFormat }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<a routerLink="/" style="display: inline-block; margin-top: 20px;">🔙 Retour à l'accueil</a>

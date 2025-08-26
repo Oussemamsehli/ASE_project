@@ -1,0 +1,20 @@
+<h2 *ngIf="mode === 'ajouter'">➕ Ajouter un nouveau visiteur</h2>
+<h2 *ngIf="mode === 'modifier'">✏️ Modifier le visiteur</h2>
+
+<form (ngSubmit)="enregistrerVisiteur()" style="max-width: 400px;">
+  <label>Nom:</label>
+  <input type="text" [(ngModel)]="nom" name="nom" required class="form-control" />
+
+  <label>Prénom:</label>
+  <input type="text" [(ngModel)]="prenom" name="prenom" required class="form-control" />
+
+  <label>CIN:</label>
+  <input type="text" [(ngModel)]="cin" name="cin" required class="form-control" />
+
+  <button type="submit">
+    {{ mode === 'ajouter' ? '✅ Ajouter' : '💾 Enregistrer les modifications' }}
+  </button>
+</form>
+
+<br>
+<a routerLink="/visiteurs">🔙 Retour à la liste des visiteurs</a>

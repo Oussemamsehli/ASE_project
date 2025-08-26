@@ -1,0 +1,86 @@
+/* GLOBAL: variables + reset */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+:root{
+  --bg:#0b1220; 
+  --panel:#111827; 
+  --muted:#a1a1aa; 
+  --text:#e5e7eb; 
+  --line:#1f2937;
+  --accent:#93c5fd; 
+  --sbw:248px; 
+  --sbw-collapsed:76px;
+}
+
+/* indique aux navigateurs qu'on est en thème sombre (affecte popovers natifs) */
+:root { color-scheme: dark; }
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+  line-height: 1.4;
+}
+
+/* Snackbars (déjà présents) */
+.snack-success .mdc-snackbar__surface { background: #0f5132; color:#fff; }
+.snack-error   .mdc-snackbar__surface { background: #842029; color:#fff; }
+.snack-info    .mdc-snackbar__surface { background: #0b5ed7; color:#fff; }
+
+/* =========================
+   FIX SELECT / LISTES DÉROULANTES
+   ========================= */
+
+/* évite l'aspect “grisé” du select et de la liste native */
+select {
+  opacity: 1 !important;                                /* clé : pas d’opacité réduite */
+  color: var(--text) !important;
+  background-color: var(--panel) !important;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 40px;
+}
+
+/* options du popover natif (Windows/Chrome, etc.) */
+select option,
+select optgroup {
+  color: var(--text) !important;
+  background-color: var(--panel) !important;
+}
+
+/* focus visible et accessible */
+select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59,130,246,.35);
+  border-color: #3b82f6;
+}
+
+/* état disabled explicite */
+select[disabled] {
+  opacity: .5 !important;
+  cursor: not-allowed;
+}
+
+/* placeholders des inputs/textarea (cohérents avec le thème) */
+input::placeholder,
+textarea::placeholder { color: var(--muted); }
+
+/* =========================
+   (Optionnel) si tu utilises Angular Material <mat-select>
+   ========================= */
+.cdk-overlay-container .mat-mdc-select-panel {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+}
+.cdk-overlay-container .mat-mdc-option {
+  color: var(--text) !important;
+}
+.cdk-overlay-container .mat-mdc-option.mdc-list-item--selected,
+.cdk-overlay-container .mat-mdc-option.mdc-list-item--activated {
+  background: #1f2937 !important;
+}
